@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0c3b2a">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Pedidos Rocha Imports</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+/* uma coluna de celular: placar no topo, filtros, pedidos; formulário em tela cheia */
+:root{--bg:#eef2ef;--card:#fff;--fg:#10231b;--mute:#566a61;--line:#cfdad4;--brand:#0c5c3f;--on:#fff;--gold:#f2c230;
+--ok:#12703f;--okbg:#dcf2e4;--mid:#855300;--midbg:#fdeec4;--bad:#a8241c;--badbg:#fbe0dd;--boca:#5b35a8;--bocabg:#eae2fb;
+--d:'Barlow Condensed','Arial Narrow',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1612;--card:#17241e;--fg:#eaf2ee;--mute:#a3b6ad;--line:#31433a;--brand:#35b581;--on:#062015;--gold:#f2c230;--ok:#7fdca8;--okbg:#133a26;--mid:#ffd479;--midbg:#43330c;--bad:#ffa39c;--badbg:#48201d;--boca:#cab5ff;--bocabg:#31244f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1612;--card:#17241e;--fg:#eaf2ee;--mute:#a3b6ad;--line:#31433a;--brand:#35b581;--on:#062015;--gold:#f2c230;--ok:#7fdca8;--okbg:#133a26;--mid:#ffd479;--midbg:#43330c;--bad:#ffa39c;--badbg:#48201d;--boca:#cab5ff;--bocabg:#31244f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:18px/1.4 Barlow,system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding-block:16px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--d);text-transform:uppercase;letter-spacing:.02em;margin:0;line-height:1.05}
+h1{font-size:2.1rem}h2{font-size:1.6rem}
+.board{background:#0c3b2a;color:#fff;border-radius:16px;padding:16px;border-bottom:6px solid var(--gold)}
+.board small{display:block;font-size:1rem;opacity:.85}
+.board .big{font:800 3.2rem/1.1 var(--d);color:var(--gold);font-variant-numeric:tabular-nums}
+.board .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.board .n{font:700 1.8rem/1.2 var(--d);font-variant-numeric:tabular-nums}
+button,input,select,textarea,.btn{font:inherit;color:inherit}
+button,.btn{min-height:54px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
+button.main{background:var(--brand);border-color:var(--brand);color:var(--on);font-size:1.2rem}
+button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--on)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tabs button{padding:8px 4px}
+input,select,textarea{width:100%;min-height:54px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:1.1rem}
+textarea{min-height:90px}
+.card{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;gap:12px;align-items:flex-start}
+.tam{flex:none;width:58px;height:58px;border-radius:10px;background:#0c3b2a;color:var(--gold);display:grid;place-items:center;font:800 1.6rem var(--d);overflow:hidden}
+.grow{min-width:0;flex:1;overflow-wrap:anywhere}
+.nome{font-weight:700;font-size:1.3rem}
+.mute{color:var(--mute);font-size:1rem}
+.pay{border-radius:10px;padding:10px 12px;font-weight:600}
+.pay b{display:block;font:800 1.45rem var(--d);text-transform:uppercase}
+.pago{background:var(--okbg);color:var(--ok)}.entrada{background:var(--midbg);color:var(--mid)}.nada{background:var(--badbg);color:var(--bad)}.boca{background:var(--bocabg);color:var(--boca)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+details summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--brand)}
+details dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+dt{color:var(--mute)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.fab{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--bg);border-top:1px solid var(--line)}
+.fab button{width:100%;max-width:528px;margin:0 auto}
+#form{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+#form .wrap{padding-block:16px 60px}
+label,.lbl{font-weight:700;display:flex;flex-direction:column;gap:6px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.item{justify-content:space-between;text-align:left}
+.item span:last-child{white-space:nowrap}
+.note{background:var(--midbg);color:var(--mid);border-radius:12px;padding:12px;font-weight:600}
+.err{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px;font-weight:600}
+#login{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:16px}
+#login form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}
+</style>
+</head><body>
+<div id="login"><form id="entrar"><h1>Rocha Imports</h1><label>Senha da loja<input id="senha" type="password" autocomplete="current-password" required></label><div id="erroLogin" class="err" hidden></div><button class="main" type="submit">Entrar</button></form></div>
+<div class="wrap">
+  <h1>Rocha Imports</h1>
+  <button id="instalar" class="main" hidden>Instalar app no celular</button>
+  <div id="aviso" class="note">Conectando aos pedidos...</div>
+  <section class="board" aria-label="Resumo">
+    <small>Falta receber</small><div class="big" id="falta">–</div>
+    <div class="row"><div><small>Já recebido</small><div class="n" id="recebido">–</div></div>
+    <div><small>Clientes devendo</small><div class="n" id="devendo">–</div></div></div>
+  </section>
+  <div class="tabs" id="tabs"></div>
+  <input id="busca" type="search" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome">
+  <div id="lista" class="stack"></div>
+  <button id="sair">Sair</button>
+</div>
+<div class="fab"><button class="main" id="novo" disabled>+ Novo pedido</button></div>
+<div id="form" hidden><div class="wrap" id="formBody"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const ITENS=[["Camisa de time Brasil/exterior",160],["Camisa de time personalizada (nome e número)",180],["Camisa de basquete",220],["Conjunto infantil de futebol (camisa e short)",200],["Camisa da NFL",350]];
+const STATUS=["Encomendado","Em trânsito","Chegou","Entregue"];
+const SIT={pago:"Pagou tudo",entrada:"Deu entrada",nada:"Não pagou nada",boca:"De boca - vai pagar depois"};
+const $=id=>document.getElementById(id);
+function el(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(k==="class")e.className=v;else if(k.startsWith("on"))e[k]=v;else if(k==="value")e.value=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c);return e}
+const brl=n=>(Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dt=s=>{const[a,m,d]=s.split("-").map(Number);return new Date(a,m-1,d,12)};
+const br=s=>s?dt(s).toLocaleDateString("pt-BR"):"";
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1,12)}
+function feriado(d){const md=iso(d).slice(5);if(["01-01","04-21","05-01","09-07","10-12","11-02","11-15","11-20","12-25"].includes(md))return true;const s=pascoa(d.getFullYear());s.setDate(s.getDate()-2);return iso(s)===iso(d)}
+function previsao(s){if(!s)return"";const d=dt(s);let n=0;while(n<20){d.setDate(d.getDate()+1);if(d.getDay()%6&&!feriado(d))n++}return iso(d)}
+const pago=p=>p.sit==="pago"?+p.total||0:p.sit==="entrada"?Math.min(+p.entrada||0,+p.total||0):0;
+const resta=p=>Math.max(0,(+p.total||0)-pago(p));
+const nomeItem=p=>p.item||"";
+
+let db=null,pode=false,pedidos=[],filtro="todos",aberto={},carregou=false;
+function aviso(t,c){$("aviso").hidden=!t;$("aviso").textContent=t||"";$("aviso").className=c||"note"}
+function falhou(e){aviso("Não salvou. Confira a internet e tente de novo.","err");window.scrollTo(0,0)}
+
+function cobranca(p){const nome=(p.cliente||"").trim().split(" ")[0];
+return `Oi, ${nome}! Aqui é da Rocha Imports. 😊\nPassando sobre o seu pedido: ${nomeItem(p)}${p.tamanho?", tamanho "+p.tamanho:""}${p.perso?" ("+p.perso+")":""}.\nFalta pagar ${brl(resta(p))}.${p.sit==="boca"&&p.combinada?"\nData combinada: "+br(p.combinada)+".":""}\nPode ser no Pix ou no cartão. Obrigado!`}
+function zap(p){let n=(p.whats||"").replace(/\D/g,"");if(n.length===10||n.length===11)n="55"+n;return n.length>=12?"https://wa.me/"+n+"?text="+encodeURIComponent(cobranca(p)):null}
+
+async function mudar(p,dados){try{await db.collection("pedidos").doc(p.id).update(dados)}catch(e){falhou(e)}}
+
+function cartao(p){
+  const r=resta(p),sit=p.sit,atrasado=r>0&&p.combinada&&p.combinada<iso(new Date());
+  let det=r?`Falta ${brl(r)}`:`Recebido ${brl(p.total)}`;
+  if(sit==="entrada")det=`Deu ${brl(pago(p))} · falta ${brl(r)}`;
+  if(sit==="boca")det=`Falta ${brl(r)}`+(p.combinada?` · paga em ${br(p.combinada)}${atrasado?" (ATRASADO)":""}`:"");
+  const acoes=el("div",{class:"stack"});
+  if(r>0){
+    const box=el("div",{class:"stack"});
+    const inicial=()=>box.replaceChildren(el("button",{class:"main",onclick:()=>box.replaceChildren(
+      el("div",{class:"mute"},`Recebeu ${brl(r)} como?`),
+      el("div",{class:"two"},["Pix","Cartão"].map(f=>el("button",{class:"main",onclick:()=>mudar(p,{sit:"pago",forma:f,pagoEm:iso(new Date())})},f))),
+      el("button",{onclick:inicial},"Cancelar"))},"Cliente pagou o restante"));
+    inicial();
+    const msg=el("textarea",{rows:"6","aria-label":"Mensagem de cobrança"});msg.hidden=true;
+    const copiar=el("button",{onclick:async()=>{const t=cobranca(p);try{await navigator.clipboard.writeText(t);copiar.textContent="Mensagem copiada ✓"}catch(e){msg.value=t;msg.hidden=false;msg.select();copiar.textContent="Segure no texto para copiar"}}},"Copiar cobrança");
+    const link=zap(p);
+    acoes.append(box,copiar,msg);
+    if(link)acoes.append(el("a",{class:"btn",href:link,target:"_blank",rel:"noopener"},"Abrir no WhatsApp"));
+  }
+  const sel=el("select",{"aria-label":"Status do pedido",onchange:e=>mudar(p,{status:e.target.value})},STATUS.map(s=>el("option",{value:s},s)));sel.value=p.status||STATUS[0];
+  const linhas=[["WhatsApp",p.whats],["Nome e número",p.perso],["Valor total",brl(p.total)],["Já pagou",brl(pago(p))],["Forma",p.forma],["Pedido em",br(p.data)],["Combinado para",br(p.combinada)],["Vendeu",p.vendedor],["Observações",p.obs]].filter(x=>x[1]);
+  const d=el("details",{},el("summary",{},"Ver detalhes e editar"),el("dl",{},linhas.map(([a,b])=>[el("dt",{},a),el("dd",{},b)])),
+    el("div",{class:"stack",style:"margin-top:10px"},el("button",{onclick:()=>abrir(p)},"Editar pedido")));
+  d.open=!!aberto[p.id];d.ontoggle=()=>aberto[p.id]=d.open;
+  return el("article",{class:"card"},
+    el("div",{class:"top"},el("div",{class:"tam"},p.tamanho||"?"),el("div",{class:"grow"},el("div",{class:"nome"},p.cliente),el("div",{},nomeItem(p)),el("div",{class:"mute"},"Previsão de chegada: "+br(previsao(p.data))))),
+    el("div",{class:"pay "+(SIT[sit]?sit:"nada")},el("b",{},SIT[sit]||""),det),
+    el("label",{},"Status",sel),acoes,d)
+}
+
+function render(){
+  if(!carregou)return;
+  $("falta").textContent=brl(pedidos.reduce((s,p)=>s+resta(p),0));
+  $("recebido").textContent=brl(pedidos.reduce((s,p)=>s+pago(p),0));
+  $("devendo").textContent=new Set(pedidos.filter(p=>resta(p)>0).map(p=>(p.whats||"").replace(/\D/g,"")||(p.cliente||"").trim().toLowerCase())).size;
+  $("tabs").replaceChildren(...[["todos","Todos"],["devendo","Devendo"],["boca","De boca"]].map(([k,t])=>el("button",{"aria-pressed":String(filtro===k),onclick:()=>{filtro=k;render()}},t)));
+  const q=$("busca").value.trim().toLowerCase();
+  const v=pedidos.filter(p=>(filtro==="todos"||(filtro==="devendo"&&resta(p)>0)||(filtro==="boca"&&p.sit==="boca"&&resta(p)>0))&&(p.cliente||"").toLowerCase().includes(q))
+    .sort((a,b)=>(b.criado||0)-(a.criado||0));
+  $("lista").replaceChildren(...(v.length?v.map(cartao):[el("div",{class:"card mute"},pedidos.length?"Nenhum pedido neste filtro.":"Nenhum pedido ainda. Toque em “+ Novo pedido” para lançar o primeiro.")]));
+}
+
+function abrir(p){
+  const novo=!p;let vend="";try{vend=localStorage.getItem("vendedor")||""}catch(e){}
+  const f=p?{...p}:{item:"",sit:"",data:iso(new Date()),status:STATUS[0],vendedor:vend,total:"",forma:""};
+  const inp=(k,a={})=>el("input",{id:"f_"+k,value:f[k]??"",...a,oninput:e=>{f[k]=e.target.value;calc()}});
+  const lab=(t,c)=>el("label",{},t,c);
+  const grupo=(t,c)=>el("div",{class:"lbl"},t,c);
+  const escolha=(k,ops,cls,depois)=>{const box=el("div",{class:cls});const bs=ops.map(([v,...t])=>{const b=el("button",{type:"button",class:t.length>1?"item":"","aria-pressed":String(f[k]===v),onclick:()=>{f[k]=v;bs.forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");depois&&depois(v);calc()}},t.map(x=>el("span",{},x)));return b});box.append(...bs);return box};
+  const total=inp("total",{type:"number",inputmode:"decimal",min:"0",step:"0.01"});
+  const tam=inp("tamanho",{placeholder:"Ou escreva outro (ex.: 10 anos)",maxlength:"10"});
+  const chips=el("div",{class:"chips"},["P","M","G","GG","XG"].map(t=>el("button",{type:"button",onclick:()=>{f.tamanho=t;tam.value=t}},t)));
+  const entradaBox=lab("Quanto a pessoa deu (R$)",inp("entrada",{type:"number",inputmode:"decimal",min:"0",step:"0.01"}));
+  const combBox=lab("Data combinada para pagar",inp("combinada",{type:"date"}));
+  const formaBox=grupo("Forma de pagamento",escolha("forma",[["Pix","Pix"],["Cartão","Cartão"]],"two"));
+  const faltaTxt=el("div",{class:"pay"}),prevTxt=el("div",{class:"note"}),erro=el("div",{class:"err"});erro.hidden=true;
+  function calc(){
+    entradaBox.hidden=f.sit!=="entrada";combBox.hidden=f.sit==="pago"||!f.sit;formaBox.hidden=!(f.sit==="pago"||f.sit==="entrada");
+    faltaTxt.hidden=!f.sit;faltaTxt.className="pay "+(f.sit||"nada");faltaTxt.textContent="Falta pagar: "+brl(resta(f));
+    prevTxt.textContent=f.data?"Previsão de chegada: "+br(previsao(f.data))+" (20 dias úteis)":"Escolha a data do pedido";
+  }
+  const salvar=el("button",{class:"main",type:"button",onclick:async()=>{
+    const falta=[];if(!(f.cliente||"").trim())falta.push("nome do cliente");if(!f.item)falta.push("item");if(!(+f.total>0))falta.push("valor total");if(!f.sit)falta.push("situação do pagamento");if(!f.data)falta.push("data do pedido");
+    if(f.sit==="entrada"&&!(+f.entrada>0&&+f.entrada<+f.total))falta.push("entrada maior que zero e menor que o total");
+    if(f.sit==="boca"&&!f.combinada)falta.push("data combinada");
+    if(falta.length){erro.textContent="Falta preencher: "+falta.join(", ")+".";erro.hidden=false;return}
+    const dados={cliente:f.cliente.trim(),whats:f.whats||"",item:f.item,tamanho:(f.tamanho||"").toUpperCase(),perso:f.perso||"",total:+f.total,sit:f.sit,entrada:f.sit==="entrada"?+f.entrada:0,forma:f.sit==="pago"||f.sit==="entrada"?f.forma||"":"",data:f.data,combinada:f.sit==="pago"?"":f.combinada||"",status:f.status,vendedor:f.vendedor||"",obs:f.obs||"",criado:f.criado||Date.now()};
+    try{localStorage.setItem("vendedor",dados.vendedor)}catch(e){}
+    salvar.disabled=true;salvar.textContent="Salvando...";
+    try{const c=db.collection("pedidos");await (novo?c.doc():c.doc(p.id)).set(dados);fechar()}
+    catch(e){salvar.disabled=false;salvar.textContent="Salvar pedido";erro.textContent="Não salvou. Confira a internet e tente de novo.";erro.hidden=false}
+  }},"Salvar pedido");
+  const apagar=el("div",{class:"stack"});
+  const apagarIni=()=>apagar.replaceChildren(el("button",{type:"button",onclick:()=>apagar.replaceChildren(el("div",{class:"err"},"Apagar este pedido de vez?"),el("div",{class:"two"},el("button",{type:"button",onclick:apagarIni},"Não"),el("button",{type:"button",onclick:async()=>{try{await db.collection("pedidos").doc(p.id).delete();fechar()}catch(e){erro.textContent="Não foi possível apagar.";erro.hidden=false}}},"Sim, apagar")))},"Apagar pedido"));
+  if(!novo)apagarIni();
+  const st=el("select",{id:"f_status",onchange:e=>f.status=e.target.value},STATUS.map(s=>el("option",{value:s},s)));st.value=f.status;
+  const vendedores=[...new Set(pedidos.map(x=>x.vendedor).filter(Boolean))];
+  $("formBody").replaceChildren(
+    el("button",{type:"button",onclick:fechar},"← Voltar"),
+    el("h2",{},novo?"Novo pedido":"Editar pedido"),
+    lab("Nome do cliente",inp("cliente",{autocomplete:"off"})),
+    lab("WhatsApp (com DDD)",inp("whats",{type:"tel",inputmode:"tel",placeholder:"21 99999-9999"})),
+    grupo("Item",escolha("item",ITENS.map(([n,v])=>[n,n,brl(v)]),"stack",v=>{const i=ITENS.find(x=>x[0]===v);f.total=i[1];total.value=i[1]})),
+    grupo("Tamanho",el("div",{class:"stack"},chips,tam)),
+    lab("Nome e número da personalização",inp("perso",{placeholder:"Ex.: SILVA 10"})),
+    lab("Valor total (R$)",total),
+    grupo("Situação do pagamento",escolha("sit",Object.entries(SIT),"stack")),
+    entradaBox,formaBox,faltaTxt,combBox,
+    lab("Data do pedido",inp("data",{type:"date"})),prevTxt,
+    lab("Status do pedido",st),
+    grupo("Quem vendeu",el("div",{class:"stack"},vendedores.length?el("div",{class:"two"},vendedores.slice(0,4).map(n=>el("button",{type:"button",onclick:()=>{f.vendedor=n;$("f_vendedor").value=n}},n))):null,inp("vendedor",{placeholder:"Seu nome"}))),
+    lab("Observações",el("textarea",{id:"f_obs",value:f.obs||"",oninput:e=>f.obs=e.target.value})),
+    erro,salvar,apagar);
+  calc();$("form").hidden=false;$("form").scrollTop=0;document.body.style.overflow="hidden";
+}
+function fechar(){$("form").hidden=true;document.body.style.overflow=""}
+$("novo").onclick=()=>abrir(null);
+$("busca").oninput=render;
+
+if(!window.FIREBASE_CONFIG||!window.firebase){$("erroLogin").textContent=window.firebase?"App ainda não configurado.":"Sem internet. Conecte e abra de novo.";$("erroLogin").hidden=false}
+else{
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const fs=firebase.firestore(),auth=firebase.auth();
+  fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+  // grava sem esperar o servidor: funciona com internet fraca e a lista atualiza na hora
+  const envia=pr=>{pr.catch(falhou);return Promise.resolve()};
+  db={collection:n=>{const c=fs.collection(n);return{onSnapshot:(f,e)=>c.onSnapshot(f,e),doc:id=>{const r=id?c.doc(id):c.doc();return{set:d=>envia(r.set(d)),update:d=>envia(r.update(d)),delete:()=>envia(r.delete())}}}}};
+  let parar=null;
+  auth.onAuthStateChanged(u=>{
+    $("login").hidden=!!u;if(parar){parar();parar=null}
+    if(!u)return;
+    parar=db.collection("pedidos").onSnapshot(s=>{carregou=true;pode=true;pedidos=s.docs.map(d=>({...d.data(),id:d.id}));aviso("");$("novo").disabled=false;render()},
+      ()=>aviso("Não consegui abrir os pedidos. Feche e abra o app de novo.","err"));
+  });
+  $("entrar").onsubmit=async e=>{e.preventDefault();$("erroLogin").hidden=true;
+    try{await auth.signInWithEmailAndPassword(EMAIL_LOJA,$("senha").value)}
+    catch(x){$("erroLogin").textContent=x.code==="auth/network-request-failed"?"Sem internet. Tente de novo.":"Senha errada. Tente de novo.";$("erroLogin").hidden=false}};
+  $("sair").onclick=()=>auth.signOut().then(()=>location.reload());
+}
+let convite=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();convite=e;$("instalar").hidden=false});
+$("instalar").onclick=()=>{convite&&convite.prompt();$("instalar").hidden=true};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body></html>
