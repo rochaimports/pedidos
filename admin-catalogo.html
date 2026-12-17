@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0c3b2a">
+<title>Catálogo da loja</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+:root{--bg:#eef2ef;--card:#fff;--fg:#10231b;--mute:#566a61;--line:#cfdad4;--brand:#0c5c3f;--dark:#0c3b2a;--gold:#f2c230;--ok:#12703f;--okbg:#dcf2e4;--bad:#a8241c;--badbg:#fbe0dd;--d:'Barlow Condensed','Arial Narrow',sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.4 Barlow,system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--d);text-transform:uppercase;margin:0;line-height:1.05}h1{font-size:2.1rem}h2{font-size:1.5rem}
+button,.btn,input,select{font:inherit;color:var(--fg)}
+button,.btn{min-height:54px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
+button.main{background:var(--brand);border-color:var(--brand);color:#fff;font-size:1.2rem}
+button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{width:100%;min-height:54px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:1.1rem}
+label{font-weight:700;display:flex;flex-direction:column;gap:6px}
+.card{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ok{background:var(--okbg);color:var(--ok);border-radius:12px;padding:12px;font-weight:600}
+.err{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px;font-weight:600}
+.mute{color:var(--mute);font-size:1rem}
+#prev{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#dfe7e2}
+.item{display:flex;gap:10px;align-items:center}.item img{width:56px;height:70px;object-fit:cover;border-radius:8px;flex:none}
+.item .g{min-width:0;flex:1;overflow-wrap:anywhere}.item button{min-height:44px;flex:none}
+code{background:#e3ebe6;border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
+</style></head><body>
+<div class="wrap" id="app"><h1>Catálogo da loja</h1><div class="mute">Carregando...</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const CATS=[["futebol","Futebol",160,180],["basquete","Basquete",220,""],["infantil","Infantil",200,""]];
+const $=id=>document.getElementById(id),app=$("app");
+const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function el(t,p,...k){const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==="class")e.className=v;else if(a==="value")e.value=v;else if(a.startsWith("on"))e[a]=v;else e.setAttribute(a,v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e}
+async function reduzir(file){
+  let b;try{b=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){b=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
+  const w=b.width||b.naturalWidth,h=b.height||b.naturalHeight,k=Math.min(1,720/Math.max(w,h));
+  const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+  let q=.72,u=c.toDataURL("image/jpeg",q);while(u.length>600000&&q>.4){q-=.1;u=c.toDataURL("image/jpeg",q)}return u;
+}
+function entrada(auth){
+  const err=el("div",{class:"err"});err.hidden=true;
+  const s=el("input",{id:"senha",type:"password",autocomplete:"current-password",required:""});
+  app.replaceChildren(el("h1",{},"Catálogo da loja"),el("form",{class:"card",onsubmit:async e=>{e.preventDefault();err.hidden=true;
+    try{await auth.signInWithEmailAndPassword(EMAIL_LOJA,s.value)}catch(x){err.textContent="Senha errada. Tente de novo.";err.hidden=false}}},
+    el("label",{},"Senha da loja",s),err,el("button",{class:"main",type:"submit"},"Entrar")));
+}
+function painel(fs){
+  const col=c=>fs.collection("catalogo").doc(c).collection("itens");
+  const f={cat:"futebol",foto:"",time:"",preco:"160",perso:"180"};
+  const aviso=el("div",{class:"ok"});aviso.hidden=true;const erro=el("div",{class:"err"});erro.hidden=true;
+  const prev=el("img",{id:"prev",alt:"Foto escolhida"});prev.hidden=true;
+  const arq=el("input",{id:"arq",type:"file",accept:"image/*",hidden:""});
+  arq.onchange=async()=>{const x=arq.files[0];if(!x)return;erro.hidden=true;try{f.foto=await reduzir(x);prev.src=f.foto;prev.hidden=false;escolher.textContent="Trocar foto"}catch(e){erro.textContent="Não consegui abrir essa foto. Tente outra.";erro.hidden=false}};
+  const escolher=el("button",{type:"button",onclick:()=>arq.click()},"Escolher foto da galeria");
+  const time=el("input",{id:"time",placeholder:"Ex.: Flamengo 2026 titular",oninput:e=>f.time=e.target.value});
+  const preco=el("input",{id:"preco",type:"number",inputmode:"decimal",min:"0",value:f.preco,oninput:e=>f.preco=e.target.value});
+  const perso=el("input",{id:"perso",type:"number",inputmode:"decimal",min:"0",value:f.perso,placeholder:"Deixe vazio se não faz",oninput:e=>f.perso=e.target.value});
+  const bt=CATS.map(([c,n,p,pp])=>el("button",{type:"button","aria-pressed":String(f.cat===c),onclick:()=>{f.cat=c;f.preco=String(p);f.perso=String(pp);preco.value=p;perso.value=pp;bt.forEach(b=>b.setAttribute("aria-pressed","false"));bt[CATS.findIndex(x=>x[0]===c)].setAttribute("aria-pressed","true")}},n));
+  const salvar=el("button",{class:"main",type:"button",onclick:async()=>{
+    erro.hidden=true;aviso.hidden=true;
+    const falta=[];if(!f.foto)falta.push("a foto");if(!f.time.trim())falta.push("o nome do time");if(!(+f.preco>0))falta.push("o preço");
+    if(falta.length){erro.textContent="Falta: "+falta.join(", ")+".";erro.hidden=false;return}
+    salvar.disabled=true;salvar.textContent="Salvando...";
+    try{await col(f.cat).add({time:f.time.trim(),cat:f.cat,foto:f.foto,preco:+f.preco,precoPerso:+f.perso>0?+f.perso:null,criado:Date.now()});
+      aviso.textContent="Salvo: "+f.time.trim()+". Já pode escolher a próxima foto.";aviso.hidden=false;
+      f.foto="";f.time="";time.value="";prev.hidden=true;arq.value="";escolher.textContent="Escolher foto da galeria"}
+    catch(e){erro.textContent="Não salvou. Confira a internet e tente de novo.";erro.hidden=false}
+    salvar.disabled=false;salvar.textContent="Salvar camisa";
+  }},"Salvar camisa");
+  const zap=el("input",{id:"zap",type:"tel",inputmode:"tel",placeholder:"21 99999-9999"});
+  const zapMsg=el("div",{class:"ok"});zapMsg.hidden=true;
+  fs.doc("config/loja").get().then(s=>{zap.value=(s.data()||{}).whats||""}).catch(()=>{});
+  const salvaZap=el("button",{type:"button",onclick:async()=>{try{await fs.doc("config/loja").set({whats:zap.value.trim()});zapMsg.textContent="Número salvo.";zapMsg.hidden=false}catch(e){erro.textContent="Não salvou o número.";erro.hidden=false}}},"Salvar número");
+  const url=new URL("catalogo.html",location.href).href;
+  const copia=el("button",{type:"button",onclick:async()=>{try{await navigator.clipboard.writeText(url);copia.textContent="Link copiado ✓"}catch(e){copia.textContent="Segure no link acima para copiar"}}},"Copiar link do catálogo");
+  const listas=el("div",{class:"stack",style:"display:flex;flex-direction:column;gap:12px"});
+  const dados={};
+  const desenha=()=>listas.replaceChildren(...CATS.map(([c,n])=>el("div",{class:"card"},el("h2",{},n+" ("+(dados[c]||[]).length+")"),
+    (dados[c]||[]).length?(dados[c]).map(d=>{const x=d.data(),img=el("img",{alt:""});img.src=x.foto;
+      const box=el("div",{class:"g"},el("b",{},x.time),el("div",{class:"mute"},brl(x.preco)+(x.precoPerso?" e "+brl(x.precoPerso)+" personalizada":"")));
+      const ap=el("button",{type:"button",onclick:()=>ap.replaceWith(el("button",{type:"button",onclick:()=>d.ref.delete().catch(()=>{erro.textContent="Não apagou.";erro.hidden=false})},"Apagar mesmo?"))},"Apagar");
+      return el("div",{class:"item"},img,box,ap)}):el("div",{class:"mute"},"Nenhuma camisa ainda."))));
+  CATS.forEach(([c])=>col(c).orderBy("criado","desc").limit(100).onSnapshot(s=>{dados[c]=s.docs;desenha()},()=>{}));
+  desenha();
+  app.replaceChildren(el("h1",{},"Catálogo da loja"),
+    el("div",{class:"card"},el("h2",{},"Nova camisa"),arq,escolher,prev,
+      el("label",{},"Nome do time",time),el("div",{class:"lbl"},el("b",{},"Tipo"),el("div",{class:"three",style:"margin-top:6px"},bt)),
+      el("div",{class:"two"},el("label",{},"Sem nome e número (R$)",preco),el("label",{},"Com nome e número (R$)",perso)),
+      aviso,erro,salvar),
+    listas,
+    el("div",{class:"card"},el("h2",{},"Link para os clientes"),el("code",{},url),copia),
+    el("div",{class:"card"},el("h2",{},"WhatsApp da loja"),el("div",{class:"mute"},"Os pedidos do catálogo chegam neste número."),el("label",{},"Número com DDD",zap),zapMsg,salvaZap),
+    el("a",{class:"btn",href:"./"},"Voltar para os pedidos"));
+}
+if(!window.firebase||!window.FIREBASE_CONFIG){app.append(el("div",{class:"err"},"Sem internet. Conecte e abra de novo."))}
+else{firebase.initializeApp(FIREBASE_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
+  auth.onAuthStateChanged(u=>u?painel(fs):entrada(auth))}
+</script></body></html>
